@@ -15,6 +15,7 @@ struct Options {
     int width = 1600;
     int height = 900;
     float time = 0.0f;
+    float hour = 15.0f;
 };
 
 class App {
@@ -30,6 +31,7 @@ class App {
     void onButton(int button, int action);
     void onScroll(double offset);
     void onKey(int key, int action);
+    void setHour(float hour);
 
     Options options_;
     Window window_;
@@ -38,6 +40,8 @@ class App {
     glm::dvec2 cursor_{0.0};
     bool dragging_ = false;
     bool autoRotate_ = true;
+    bool dayCycle_ = false;
+    float hour_ = 15.0f;
     int savedFrames_ = 0;
     float time_ = 0.0f;
 };

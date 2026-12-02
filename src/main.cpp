@@ -8,9 +8,9 @@
 namespace {
 
 constexpr std::string_view usage =
-    "Использование: castle [--screenshot FILE] [--width N] [--height N] [--time T]\n"
+    "Использование: castle [--screenshot FILE] [--width N] [--height N] [--time T] [--hour H]\n"
     "Мышь: вращение, колесо: приближение, Space: автоповорот, R: сброс камеры,\n"
-    "P: сохранить кадр, Esc: выход\n";
+    "T: смена дня и ночи, [ и ]: час назад и вперёд, P: сохранить кадр, Esc: выход\n";
 
 castle::Options parseOptions(int argc, char **argv) {
     castle::Options options;
@@ -30,6 +30,8 @@ castle::Options parseOptions(int argc, char **argv) {
             options.width = std::stoi(value);
         } else if (flag == "--height") {
             options.height = std::stoi(value);
+        } else if (flag == "--hour") {
+            options.hour = std::stof(value);
         } else if (flag == "--time") {
             options.time = std::stof(value);
         } else {

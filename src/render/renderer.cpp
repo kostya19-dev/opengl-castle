@@ -12,23 +12,12 @@ constexpr int shadowUnit = 0;
 
 }
 
-Lighting afternoonLighting() {
-    Lighting lighting;
-    lighting.sunDirection = glm::normalize(glm::vec3(-0.55f, 0.62f, 0.56f));
-    lighting.sunColor = glm::vec3(1.0f, 0.88f, 0.70f) * 2.6f;
-    lighting.skyColor = {0.20f, 0.42f, 0.85f};
-    lighting.horizonColor = {0.60f, 0.72f, 0.88f};
-    lighting.groundColor = {0.16f, 0.15f, 0.12f};
-    lighting.fogDensity = 0.0042f;
-    return lighting;
-}
-
 std::filesystem::path defaultShaderDirectory() {
     return CASTLE_SHADER_DIR;
 }
 
 Renderer::Renderer(const World &world, const std::filesystem::path &shaderDirectory)
-    : lighting_(afternoonLighting()),
+    : lighting_(lightingAt(15.0f)),
       sceneShader_(shaderDirectory / "scene.vert", shaderDirectory / "scene.frag"),
       shadowShader_(shaderDirectory / "shadow.vert", shaderDirectory / "shadow.frag"),
       skyShader_(shaderDirectory / "sky.vert", shaderDirectory / "sky.frag"), solid_(world.solid),
@@ -44,7 +33,8 @@ Renderer::~Renderer() {
 void Renderer::bakeShadows() {
     glm::vec3 center = bounds_.center();
     center.y = 0.0f;
-    glm::vec3 eye = center + lighting_.sunDirection * shadowRadius * 2.0f;
+    shadowDirection_ = lighting_.lightDirection;
+    glm::vec3 eye = center + shadowDirection_ * shadowRadius * 2.0f;
     glm::mat4 view = glm::lookAt(eye, center, glm::vec3(0.0f, 1.0f, 0.0f));
     glm::mat4 projection =
         glm::ortho(-shadowRadius, shadowRadius, -shadowRadius, shadowRadius, 1.0f, shadowRadius * 4.0f);
@@ -59,6 +49,13 @@ void Renderer::bakeShadows() {
     solid_.draw();
     glDisable(GL_POLYGON_OFFSET_FILL);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void Renderer::setLighting(const Lighting &lighting) {
+    lighting_ = lighting;
+    if (glm::length(lighting_.lightDirection - shadowDirection_) > 1e-4f) {
+        bakeShadows();
+    }
 }
 
 void Renderer::render(const OrbitCamera &camera, const Viewport &viewport, float time) const {
@@ -79,6 +76,8 @@ void Renderer::drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye, fl
     skyShader_.set("uCameraPosition", eye);
     skyShader_.set("uSunDirection", lighting_.sunDirection);
     skyShader_.set("uSunColor", lighting_.sunColor);
+    skyShader_.set("uMoonDirection", lighting_.moonDirection);
+    skyShader_.set("uNight", lighting_.night);
     skyShader_.set("uSkyColor", lighting_.skyColor);
     skyShader_.set("uHorizonColor", lighting_.horizonColor);
     skyShader_.set("uExposure", lighting_.exposure);
@@ -94,8 +93,9 @@ void Renderer::drawScene(const glm::mat4 &viewProjection, const glm::vec3 &eye, 
     sceneShader_.set("uViewProjection", viewProjection);
     sceneShader_.set("uLightSpace", lightSpace_);
     sceneShader_.set("uCameraPosition", eye);
-    sceneShader_.set("uSunDirection", lighting_.sunDirection);
-    sceneShader_.set("uSunColor", lighting_.sunColor);
+    sceneShader_.set("uLightDirection", lighting_.lightDirection);
+    sceneShader_.set("uLightColor", lighting_.lightColor);
+    sceneShader_.set("uNight", lighting_.night);
     sceneShader_.set("uSkyColor", lighting_.skyColor);
     sceneShader_.set("uHorizonColor", lighting_.horizonColor);
     sceneShader_.set("uGroundColor", lighting_.groundColor);

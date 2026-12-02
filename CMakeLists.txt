@@ -18,7 +18,8 @@ add_library(castle_core
     src/world/fortress.cpp
     src/world/scenery.cpp
     src/world/world.cpp
-    src/render/camera.cpp)
+    src/render/camera.cpp
+    src/render/lighting.cpp)
 target_include_directories(castle_core PUBLIC src)
 target_link_libraries(castle_core PUBLIC glm::glm)
 
@@ -51,6 +52,9 @@ add_test(NAME geometry COMMAND geometry-tests)
 add_executable(world-tests tests/world_tests.cpp)
 target_link_libraries(world-tests PRIVATE castle_core)
 add_test(NAME world COMMAND world-tests)
+add_executable(lighting-tests tests/lighting_tests.cpp)
+target_link_libraries(lighting-tests PRIVATE castle_core)
+add_test(NAME lighting COMMAND lighting-tests)
 add_executable(shader-source-tests tests/shader_source_tests.cpp)
 target_link_libraries(shader-source-tests PRIVATE castle_core)
 target_compile_definitions(shader-source-tests PRIVATE CASTLE_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")

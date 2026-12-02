@@ -14,6 +14,7 @@ namespace {
 
 constexpr float orbitSensitivity = 0.005f;
 constexpr float autoRotateSpeed = 0.06f;
+constexpr float hoursPerSecond = 0.25f;
 
 App &appOf(GLFWwindow *window) {
     return *static_cast<App *>(glfwGetWindowUserPointer(window));
@@ -29,6 +30,7 @@ App::App(const Options &options)
     : options_(options), window_(options.width, options.height, "Castle", !options.screenshot),
       renderer_(buildWorld(WorldSettings{}), defaultShaderDirectory()) {
     GLFWwindow *handle = window_.handle();
+    setHour(options.hour);
     glfwSetWindowUserPointer(handle, this);
     glfwSetCursorPosCallback(handle, [](GLFWwindow *w, double x, double y) { appOf(w).onCursor(x, y); });
     glfwSetMouseButtonCallback(
@@ -54,6 +56,9 @@ void App::loop() {
         auto delta = static_cast<float>(now - previous);
         previous = now;
         time_ += delta;
+        if (dayCycle_) {
+            setHour(hour_ + delta * hoursPerSecond);
+        }
         if (autoRotate_ && !dragging_) {
             camera_.orbit(delta * autoRotateSpeed, 0.0f);
         }
@@ -63,6 +68,11 @@ void App::loop() {
         }
         window_.present();
     }
+}
+
+void App::setHour(float hour) {
+    hour_ = wrapHour(hour);
+    renderer_.setLighting(lightingAt(hour_));
 }
 
 void App::capture(const std::filesystem::path &path, int width, int height, float time) const {
@@ -106,6 +116,15 @@ void App::onKey(int key, int action) {
         break;
     case GLFW_KEY_SPACE:
         autoRotate_ = !autoRotate_;
+        break;
+    case GLFW_KEY_T:
+        dayCycle_ = !dayCycle_;
+        break;
+    case GLFW_KEY_LEFT_BRACKET:
+        setHour(hour_ - 1.0f);
+        break;
+    case GLFW_KEY_RIGHT_BRACKET:
+        setHour(hour_ + 1.0f);
         break;
     case GLFW_KEY_R:
         camera_.reset();

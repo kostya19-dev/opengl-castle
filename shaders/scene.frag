@@ -9,11 +9,12 @@ in vec4 vLightPosition;
 flat in int vMaterial;
 
 uniform vec3 uCameraPosition;
-uniform vec3 uSunDirection;
-uniform vec3 uSunColor;
+uniform vec3 uLightDirection;
+uniform vec3 uLightColor;
 uniform vec3 uSkyColor;
 uniform vec3 uHorizonColor;
 uniform vec3 uGroundColor;
+uniform float uNight;
 uniform float uFogDensity;
 uniform float uExposure;
 uniform float uTime;
@@ -103,7 +104,7 @@ float shadowFactor(vec3 normal) {
     if (projected.z > 1.0) {
         return 1.0;
     }
-    float bias = max(0.0012 * (1.0 - dot(normal, uSunDirection)), 0.0003);
+    float bias = max(0.0012 * (1.0 - dot(normal, uLightDirection)), 0.0003);
     vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
     float lit = 0.0;
     for (int x = -1; x <= 1; ++x) {
@@ -122,6 +123,11 @@ vec3 rippleNormal(vec3 normal) {
     return normalize(normal + vec3(dx, 0.0, dz) * 0.35);
 }
 
+vec3 windowGlow() {
+    float lit = step(0.3, hash(floor(vPosition.xz * 0.9) + floor(vPosition.y * 0.5)));
+    float flicker = 0.85 + 0.15 * noise(vec2(uTime * 3.0, vPosition.x + vPosition.z));
+    return vec3(1.0, 0.52, 0.18) * 1.6 * lit * flicker * uNight;
+}
 
 void main() {
     vec3 normal = normalize(vNormal);
@@ -136,19 +142,22 @@ void main() {
     }
     vec3 albedo = albedoOf(vMaterial, vPosition, normal);
     float shadow = shadowFactor(normal);
-    float diffuse = max(dot(normal, uSunDirection), 0.0);
+    float diffuse = max(dot(normal, uLightDirection), 0.0);
     vec3 ambient = mix(uGroundColor, uSkyColor, normal.y * 0.5 + 0.5) * 0.45;
-    vec3 color = albedo * (ambient + uSunColor * diffuse * shadow);
-    vec3 halfway = normalize(uSunDirection + view);
+    vec3 color = albedo * (ambient + uLightColor * diffuse * shadow);
+    vec3 halfway = normalize(uLightDirection + view);
     float alpha = 1.0;
     if (vMaterial == METAL || vMaterial == WINDOW) {
-        color += uSunColor * pow(max(dot(normal, halfway), 0.0), 60.0) * 0.4 * shadow;
+        color += uLightColor * pow(max(dot(normal, halfway), 0.0), 60.0) * 0.4 * shadow;
+    }
+    if (vMaterial == WINDOW) {
+        color += windowGlow();
     }
     if (vMaterial == WATER) {
         float fresnel = pow(1.0 - max(dot(normal, view), 0.0), 4.0);
         vec3 reflection = skyGradient(reflect(-view, normal), uHorizonColor, uSkyColor);
         color = mix(color, reflection, 0.25 + 0.6 * fresnel);
-        color += uSunColor * pow(max(dot(normal, halfway), 0.0), 180.0) * 1.4 * shadow;
+        color += uLightColor * pow(max(dot(normal, halfway), 0.0), 180.0) * 1.4 * shadow;
         alpha = mix(0.72, 0.96, fresnel);
     }
     float fog = 1.0 - exp(-pow(distance * uFogDensity, 2.0));
