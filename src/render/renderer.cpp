@@ -17,9 +17,9 @@ Lighting afternoonLighting() {
     lighting.sunDirection = glm::normalize(glm::vec3(-0.55f, 0.62f, 0.56f));
     lighting.sunColor = glm::vec3(1.0f, 0.88f, 0.70f) * 2.6f;
     lighting.skyColor = {0.20f, 0.42f, 0.85f};
-    lighting.horizonColor = {0.72f, 0.80f, 0.90f};
+    lighting.horizonColor = {0.60f, 0.72f, 0.88f};
     lighting.groundColor = {0.16f, 0.15f, 0.12f};
-    lighting.fogDensity = 0.0065f;
+    lighting.fogDensity = 0.0042f;
     return lighting;
 }
 
@@ -68,11 +68,11 @@ void Renderer::render(const OrbitCamera &camera, const Viewport &viewport, float
     float aspect = static_cast<float>(viewport.width) / static_cast<float>(viewport.height);
     glm::mat4 viewProjection = camera.projection(aspect) * camera.view();
     glm::vec3 eye = camera.position();
-    drawSky(viewProjection, eye);
+    drawSky(viewProjection, eye, time);
     drawScene(viewProjection, eye, time);
 }
 
-void Renderer::drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye) const {
+void Renderer::drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye, float time) const {
     glDisable(GL_DEPTH_TEST);
     skyShader_.use();
     skyShader_.set("uInverseViewProjection", glm::inverse(viewProjection));
@@ -82,6 +82,7 @@ void Renderer::drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye) co
     skyShader_.set("uSkyColor", lighting_.skyColor);
     skyShader_.set("uHorizonColor", lighting_.horizonColor);
     skyShader_.set("uExposure", lighting_.exposure);
+    skyShader_.set("uTime", time);
     glBindVertexArray(emptyVertexArray_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }

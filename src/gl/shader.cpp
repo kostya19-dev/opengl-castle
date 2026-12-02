@@ -1,25 +1,15 @@
 #include "gl/shader.hpp"
 
+#include "gl/shader_source.hpp"
+
 #include <algorithm>
-#include <fstream>
 #include <glm/gtc/type_ptr.hpp>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 
 namespace castle {
 
 namespace {
-
-std::string readFile(const std::filesystem::path &path) {
-    std::ifstream file(path);
-    if (!file) {
-        throw std::runtime_error("Не удалось открыть шейдер " + path.string());
-    }
-    std::ostringstream contents;
-    contents << file.rdbuf();
-    return contents.str();
-}
 
 std::string infoLog(GLuint object, bool program) {
     GLint length = 0;
@@ -32,7 +22,7 @@ std::string infoLog(GLuint object, bool program) {
 }
 
 GLuint compile(GLenum stage, const std::filesystem::path &path) {
-    std::string source = readFile(path);
+    std::string source = loadShaderSource(path);
     const char *text = source.c_str();
     GLuint shader = glCreateShader(stage);
     glShaderSource(shader, 1, &text, nullptr);

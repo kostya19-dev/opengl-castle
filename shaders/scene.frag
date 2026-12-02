@@ -1,5 +1,7 @@
 #version 330 core
 
+#include "common.glsl"
+
 in vec3 vPosition;
 in vec3 vNormal;
 in vec3 vColor;
@@ -30,18 +32,7 @@ const int FOLIAGE = 7;
 const int METAL = 8;
 const int WINDOW = 10;
 
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
 
-float noise(vec2 p) {
-    vec2 cell = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    float bottom = mix(hash(cell), hash(cell + vec2(1.0, 0.0)), u.x);
-    float top = mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), u.x);
-    return mix(bottom, top, u.y);
-}
 
 vec2 surfaceCoordinates(vec3 position, vec3 normal) {
     vec3 axis = abs(normal);
@@ -131,10 +122,6 @@ vec3 rippleNormal(vec3 normal) {
     return normalize(normal + vec3(dx, 0.0, dz) * 0.35);
 }
 
-vec3 skyAlong(vec3 direction) {
-    float height = clamp(direction.y, 0.0, 1.0);
-    return mix(uHorizonColor, uSkyColor, pow(height, 0.6));
-}
 
 void main() {
     vec3 normal = normalize(vNormal);
@@ -159,14 +146,13 @@ void main() {
     }
     if (vMaterial == WATER) {
         float fresnel = pow(1.0 - max(dot(normal, view), 0.0), 4.0);
-        vec3 reflection = skyAlong(reflect(-view, normal));
+        vec3 reflection = skyGradient(reflect(-view, normal), uHorizonColor, uSkyColor);
         color = mix(color, reflection, 0.25 + 0.6 * fresnel);
         color += uSunColor * pow(max(dot(normal, halfway), 0.0), 180.0) * 1.4 * shadow;
         alpha = mix(0.72, 0.96, fresnel);
     }
     float fog = 1.0 - exp(-pow(distance * uFogDensity, 2.0));
-    vec3 haze = skyAlong(normalize(vec3(-view.x, 0.05, -view.z)));
+    vec3 haze = skyGradient(normalize(vec3(-view.x, 0.05, -view.z)), uHorizonColor, uSkyColor);
     color = mix(color, haze, fog);
-    color = vec3(1.0) - exp(-color * uExposure);
-    fragColor = vec4(pow(color, vec3(1.0 / 2.2)), alpha);
+    fragColor = present(color, uExposure, alpha);
 }

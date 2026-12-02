@@ -10,7 +10,8 @@ find_package(glfw3 3.3 REQUIRED)
 find_package(glm REQUIRED)
 find_path(STB_INCLUDE_DIR stb_image_write.h PATH_SUFFIXES stb REQUIRED)
 
-add_library(castle_world
+add_library(castle_core
+    src/gl/shader_source.cpp
     src/geometry/mesh_data.cpp
     src/geometry/mesh_builder.cpp
     src/world/terrain.cpp
@@ -18,8 +19,8 @@ add_library(castle_world
     src/world/scenery.cpp
     src/world/world.cpp
     src/render/camera.cpp)
-target_include_directories(castle_world PUBLIC src)
-target_link_libraries(castle_world PUBLIC glm::glm)
+target_include_directories(castle_core PUBLIC src)
+target_link_libraries(castle_core PUBLIC glm::glm)
 
 add_library(castle_gl
     src/gl/shader.cpp
@@ -30,12 +31,12 @@ add_library(castle_gl
     src/render/screenshot.cpp)
 target_include_directories(castle_gl SYSTEM PRIVATE ${STB_INCLUDE_DIR})
 target_compile_definitions(castle_gl PRIVATE CASTLE_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")
-target_link_libraries(castle_gl PUBLIC castle_world GLEW::GLEW OpenGL::GL)
+target_link_libraries(castle_gl PUBLIC castle_core GLEW::GLEW OpenGL::GL)
 
 add_executable(castle src/main.cpp src/app.cpp src/window.cpp)
 target_link_libraries(castle PRIVATE castle_gl glfw)
 
-foreach(target castle_world castle_gl castle)
+foreach(target castle_core castle_gl castle)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8)
     else()
@@ -45,9 +46,13 @@ endforeach()
 
 enable_testing()
 add_executable(geometry-tests tests/geometry_tests.cpp)
-target_link_libraries(geometry-tests PRIVATE castle_world)
+target_link_libraries(geometry-tests PRIVATE castle_core)
 add_test(NAME geometry COMMAND geometry-tests)
 add_executable(world-tests tests/world_tests.cpp)
-target_link_libraries(world-tests PRIVATE castle_world)
+target_link_libraries(world-tests PRIVATE castle_core)
 add_test(NAME world COMMAND world-tests)
+add_executable(shader-source-tests tests/shader_source_tests.cpp)
+target_link_libraries(shader-source-tests PRIVATE castle_core)
+target_compile_definitions(shader-source-tests PRIVATE CASTLE_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")
+add_test(NAME shader-source COMMAND shader-source-tests)
 add_test(NAME render COMMAND castle --screenshot ${CMAKE_CURRENT_BINARY_DIR}/smoke.png --width 320 --height 180)

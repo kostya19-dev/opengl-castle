@@ -40,7 +40,7 @@ class Renderer {
 
   private:
     void bakeShadows();
-    void drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye) const;
+    void drawSky(const glm::mat4 &viewProjection, const glm::vec3 &eye, float time) const;
     void drawScene(const glm::mat4 &viewProjection, const glm::vec3 &eye, float time) const;
 
     Lighting lighting_;
