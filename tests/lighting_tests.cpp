@@ -54,6 +54,34 @@ int main() {
              check::that(lightingAt(30.0f).sunDirection == lightingAt(6.0f).sunDirection,
                          "day is not periodic");
          }},
+        {"shadows are rebaked only after a visible drift",
+         [] {
+             glm::vec3 baked = lightingAt(15.0f).lightDirection;
+             check::that(!shadowsStale(baked, baked), "identical light marked stale");
+             check::that(!shadowsStale(baked, lightingAt(15.0f + 0.01f).lightDirection),
+                         "tiny drift rebakes");
+             check::that(shadowsStale(baked, lightingAt(15.5f).lightDirection), "large drift ignored");
+             check::that(shadowsStale(lightingAt(5.9f).lightDirection, lightingAt(6.1f).lightDirection) ||
+                             shadowsStale(lightingAt(17.9f).lightDirection, lightingAt(18.1f).lightDirection),
+                         "sun and moon swap ignored");
+         }},
+        {"day cycle rebakes far fewer shadows than frames",
+         [] {
+             constexpr float hoursPerFrame = 0.25f / 60.0f;
+             int frames = 0;
+             int rebakes = 0;
+             glm::vec3 baked = lightingAt(0.0f).lightDirection;
+             for (float hour = 0.0f; hour < 24.0f; hour += hoursPerFrame) {
+                 ++frames;
+                 glm::vec3 current = lightingAt(hour).lightDirection;
+                 if (shadowsStale(baked, current)) {
+                     baked = current;
+                     ++rebakes;
+                 }
+             }
+             check::that(rebakes * 4 < frames,
+                         std::to_string(rebakes) + " rebakes for " + std::to_string(frames) + " frames");
+         }},
         {"light changes smoothly when sun and moon swap",
          [] {
              float lightJump = largestStep(24.0f, 0.01f, [](const Lighting &a, const Lighting &b) {

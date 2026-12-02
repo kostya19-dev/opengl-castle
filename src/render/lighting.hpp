@@ -20,5 +20,6 @@ struct Lighting {
 
 float wrapHour(float hour);
 Lighting lightingAt(float hour);
+bool shadowsStale(const glm::vec3 &baked, const glm::vec3 &current);
 
 }

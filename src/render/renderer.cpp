@@ -6,8 +6,8 @@ namespace castle {
 
 namespace {
 
-constexpr int shadowResolution = 4096;
-constexpr float shadowRadius = 72.0f;
+constexpr int shadowResolution = 2048;
+constexpr float shadowRadius = 58.0f;
 constexpr int shadowUnit = 0;
 
 }
@@ -53,7 +53,7 @@ void Renderer::bakeShadows() {
 
 void Renderer::setLighting(const Lighting &lighting) {
     lighting_ = lighting;
-    if (glm::length(lighting_.lightDirection - shadowDirection_) > 1e-4f) {
+    if (shadowsStale(shadowDirection_, lighting_.lightDirection)) {
         bakeShadows();
     }
 }

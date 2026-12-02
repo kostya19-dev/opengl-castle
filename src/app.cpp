@@ -4,6 +4,7 @@
 #include "render/screenshot.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -27,7 +28,7 @@ bool uniform(const std::vector<std::uint8_t> &pixels) {
 }
 
 App::App(const Options &options)
-    : options_(options), window_(options.width, options.height, "Castle", !options.screenshot),
+    : options_(options), window_(options.width, options.height, "Castle", !options.headless()),
       renderer_(buildWorld(WorldSettings{}), defaultShaderDirectory()) {
     GLFWwindow *handle = window_.handle();
     setHour(options.hour);
@@ -43,10 +44,27 @@ App::App(const Options &options)
 int App::run() {
     if (options_.screenshot) {
         capture(*options_.screenshot, options_.width, options_.height, options_.time);
-        return 0;
+    } else if (options_.benchmarkFrames) {
+        benchmark(*options_.benchmarkFrames);
+    } else {
+        loop();
     }
-    loop();
     return 0;
+}
+
+void App::benchmark(int frames) {
+    RenderTarget target(options_.width, options_.height);
+    Viewport viewport{options_.width, options_.height, target.framebuffer()};
+    constexpr float frameStep = 1.0f / 60.0f;
+    auto start = std::chrono::steady_clock::now();
+    for (int frame = 0; frame < frames; ++frame) {
+        float time = static_cast<float>(frame) * frameStep;
+        setHour(options_.hour + time * hoursPerSecond);
+        renderer_.render(camera_, viewport, time);
+        glFinish();
+    }
+    std::chrono::duration<double, std::milli> elapsed = std::chrono::steady_clock::now() - start;
+    std::cout << "Кадров: " << frames << ", среднее время кадра: " << elapsed.count() / frames << " мс\n";
 }
 
 void App::loop() {

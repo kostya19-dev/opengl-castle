@@ -5,6 +5,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>
+#include <glm/trigonometric.hpp>
 
 namespace castle {
 
@@ -64,6 +65,11 @@ Lighting lightingAt(float hour) {
     lighting.fogDensity = glm::mix(0.0042f, 0.0060f, lighting.night);
     lighting.exposure = glm::mix(1.1f, 2.0f, lighting.night);
     return lighting;
+}
+
+bool shadowsStale(const glm::vec3 &baked, const glm::vec3 &current) {
+    const float maxDrift = std::cos(glm::radians(0.3f));
+    return glm::dot(baked, current) < maxDrift;
 }
 
 }

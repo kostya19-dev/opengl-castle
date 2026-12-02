@@ -8,7 +8,8 @@
 namespace {
 
 constexpr std::string_view usage =
-    "Использование: castle [--screenshot FILE] [--width N] [--height N] [--time T] [--hour H]\n"
+    "Использование: castle [--screenshot FILE] [--width N] [--height N] [--time T] [--hour H] [--benchmark "
+    "FRAMES]\n"
     "Мышь: вращение, колесо: приближение, Space: автоповорот, R: сброс камеры,\n"
     "T: смена дня и ночи, [ и ]: час назад и вперёд, P: сохранить кадр, Esc: выход\n";
 
@@ -32,11 +33,16 @@ castle::Options parseOptions(int argc, char **argv) {
             options.height = std::stoi(value);
         } else if (flag == "--hour") {
             options.hour = std::stof(value);
+        } else if (flag == "--benchmark") {
+            options.benchmarkFrames = std::stoi(value);
         } else if (flag == "--time") {
             options.time = std::stof(value);
         } else {
             throw std::invalid_argument("Неизвестный параметр " + std::string(flag));
         }
+    }
+    if (options.benchmarkFrames && *options.benchmarkFrames < 1) {
+        throw std::invalid_argument("Число кадров для замера должно быть положительным");
     }
     if (options.width < 16 || options.height < 16) {
         throw std::invalid_argument("Размер кадра должен быть не меньше 16x16");

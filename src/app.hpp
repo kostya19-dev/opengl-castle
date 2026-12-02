@@ -12,10 +12,15 @@ namespace castle {
 
 struct Options {
     std::optional<std::filesystem::path> screenshot;
+    std::optional<int> benchmarkFrames;
     int width = 1600;
     int height = 900;
     float time = 0.0f;
     float hour = 15.0f;
+
+    bool headless() const {
+        return screenshot || benchmarkFrames;
+    }
 };
 
 class App {
@@ -26,6 +31,7 @@ class App {
 
   private:
     void loop();
+    void benchmark(int frames);
     void capture(const std::filesystem::path &path, int width, int height, float time) const;
     void onCursor(double x, double y);
     void onButton(int button, int action);
