@@ -5,6 +5,7 @@
 in vec3 vPosition;
 in vec3 vNormal;
 in vec3 vColor;
+in vec2 vUv;
 in vec4 vLightPosition;
 flat in int vMaterial;
 
@@ -33,68 +34,57 @@ const int FOLIAGE = 7;
 const int METAL = 8;
 const int WINDOW = 10;
 
-
-
-vec2 surfaceCoordinates(vec3 position, vec3 normal) {
-    vec3 axis = abs(normal);
-    if (axis.y > 0.8) {
-        return position.xz;
-    }
-    return axis.x > axis.z ? vec2(position.z, position.y) : vec2(position.x, position.y);
-}
-
 float grid(vec2 f, vec2 edge) {
     vec2 inside = smoothstep(vec2(0.0), edge, f) * smoothstep(vec2(0.0), edge, 1.0 - f);
     return inside.x * inside.y;
 }
 
-vec3 masonry(vec3 albedo, vec3 position, vec3 normal) {
-    vec2 uv = surfaceCoordinates(position, normal) * vec2(1.5, 3.0);
+vec3 masonry(vec3 albedo, vec2 surface) {
+    vec2 uv = surface * vec2(1.5, 3.0);
     uv.x += mod(floor(uv.y), 2.0) * 0.5;
     vec2 cell = floor(uv);
     float block = grid(fract(uv), vec2(0.05, 0.09));
     float tint = 0.82 + 0.3 * hash(cell);
-    float weathering = 0.85 + 0.15 * noise(position.xz * 0.7 + position.y * 0.9);
+    float weathering = 0.85 + 0.15 * noise(vPosition.xz * 0.7 + vPosition.y * 0.9);
     return mix(albedo * 0.5, albedo * tint, block) * weathering;
 }
 
-vec3 tiles(vec3 albedo, vec3 position, vec3 normal) {
-    vec2 uv = surfaceCoordinates(position, normal) * vec2(2.6, 4.2);
+vec3 tiles(vec3 albedo, vec2 surface) {
+    vec2 uv = surface * vec2(2.5, 4.2);
     uv.x += mod(floor(uv.y), 2.0) * 0.5;
     float lap = 0.7 + 0.3 * smoothstep(0.0, 0.35, fract(uv.y));
     return albedo * lap * (0.85 + 0.25 * hash(floor(uv)));
 }
 
-vec3 planks(vec3 albedo, vec3 position, vec3 normal) {
-    vec2 uv = surfaceCoordinates(position, normal);
-    float grain = 0.85 + 0.15 * sin(uv.y * 38.0 + noise(uv * vec2(2.0, 12.0)) * 6.0);
-    float across = fract(uv.x * 3.0);
+vec3 planks(vec3 albedo, vec2 surface) {
+    float grain = 0.85 + 0.15 * sin(surface.y * 38.0 + noise(surface * vec2(2.0, 12.0)) * 6.0);
+    float across = fract(surface.x * 3.0);
     float seam = smoothstep(0.0, 0.06, min(across, 1.0 - across));
     return albedo * grain * mix(0.6, 1.0, seam);
 }
 
-vec3 meadow(vec3 albedo, vec3 position) {
-    float patches = 0.78 + 0.42 * noise(position.xz * 0.3);
-    float blades = 0.9 + 0.15 * noise(position.xz * 5.0);
+vec3 meadow(vec3 albedo) {
+    float patches = 0.78 + 0.42 * noise(vPosition.xz * 0.3);
+    float blades = 0.9 + 0.15 * noise(vPosition.xz * 5.0);
     return albedo * patches * blades;
 }
 
-vec3 albedoOf(int material, vec3 position, vec3 normal) {
+vec3 albedoOf(int material) {
     vec3 albedo = pow(vColor, vec3(2.2));
     if (material == STONE) {
-        return masonry(albedo, position, normal);
+        return masonry(albedo, vUv);
     }
     if (material == ROOF) {
-        return tiles(albedo, position, normal);
+        return tiles(albedo, vUv);
     }
     if (material == WOOD) {
-        return planks(albedo, position, normal);
+        return planks(albedo, vUv);
     }
     if (material == GRASS || material == FOLIAGE) {
-        return meadow(albedo, position);
+        return meadow(albedo);
     }
     if (material == DIRT || material == PLASTER) {
-        return albedo * (0.85 + 0.25 * noise(position.xz * 1.7 + position.y));
+        return albedo * (0.85 + 0.25 * noise(vUv * 1.7 + vPosition.y));
     }
     return albedo;
 }
@@ -140,7 +130,7 @@ void main() {
     if (vMaterial == WATER) {
         normal = rippleNormal(normal);
     }
-    vec3 albedo = albedoOf(vMaterial, vPosition, normal);
+    vec3 albedo = albedoOf(vMaterial);
     float shadow = shadowFactor(normal);
     float diffuse = max(dot(normal, uLightDirection), 0.0);
     vec3 ambient = mix(uGroundColor, uSkyColor, normal.y * 0.5 + 0.5) * 0.45;

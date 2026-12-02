@@ -31,6 +31,7 @@ glm::vec3 normalAt(const TerrainShape &shape, float x, float z) {
 Vertex groundVertex(const TerrainShape &shape, float x, float z) {
     Vertex vertex;
     vertex.position = {x, shape.height(x, z), z};
+    vertex.uv = {x, z};
     vertex.normal = normalAt(shape, x, z);
     float bank = smoothstep(-0.15f, -0.6f, vertex.position.y);
     float steep = smoothstep(0.92f, 0.75f, vertex.normal.y);
@@ -115,6 +116,7 @@ MeshData buildWater(const TerrainShape &shape, float cellSize) {
         for (int column = 0; column <= cells; ++column) {
             Vertex vertex;
             vertex.position = {coordinate(column), shape.waterLevel, coordinate(row)};
+            vertex.uv = {vertex.position.x, vertex.position.z};
             vertex.color = palette::water.color;
             vertex.material = static_cast<float>(Material::Water);
             mesh.vertices.push_back(vertex);

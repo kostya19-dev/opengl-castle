@@ -99,6 +99,42 @@ int main() {
              requireConsistentWinding(mesh);
              requireOutward(mesh, (from + to) * 0.5f);
          }},
+        {"round walls wrap texture without a seam",
+         [] {
+             for (float radius : {1.25f, 2.6f, 3.15f}) {
+                 MeshData tower = single([&](MeshBuilder &b) {
+                     b.cylinder(place({0, 0, 0}, {2 * radius, 6, 2 * radius}), 28, surface);
+                     b.cone(place({0, 5, 0}, {2 * radius, 4, 2 * radius}), 28, surface);
+                 });
+                 float widest = 0.0f;
+                 for (const Vertex &vertex : tower.vertices) {
+                     if (std::abs(vertex.normal.y) < 0.95f) {
+                         widest = std::max(widest, vertex.uv.x);
+                     }
+                 }
+                 float repeats = widest / texturePeriod;
+                 check::that(near(repeats, std::round(repeats), 1e-3f), "seam does not close the pattern");
+                 float circumference = glm::two_pi<float>() * radius;
+                 check::that(std::abs(widest - circumference) <= texturePeriod * 0.5f + 1e-3f,
+                             "texture is stretched too much");
+             }
+         }},
+        {"walls map height to v and continue across coplanar boxes",
+         [] {
+             MeshData wall = single([](MeshBuilder &b) {
+                 b.box(placeOnGround({0, 0, 0}, {4, 3, 1}, 0.4f), surface);
+                 b.box(placeOnGround(glm::vec3(std::cos(0.4f), 0, -std::sin(0.4f)) * 4.0f, {4, 3, 1}, 0.4f),
+                       surface);
+             });
+             glm::vec3 front(std::sin(0.4f), 0.0f, std::cos(0.4f));
+             for (const Vertex &vertex : wall.vertices) {
+                 if (glm::dot(vertex.normal, front) > 0.99f) {
+                     check::that(near(vertex.uv.y, vertex.position.y), "v does not follow height");
+                     glm::vec2 expected = planarUv(vertex.position, vertex.normal);
+                     check::that(near(vertex.uv.x, expected.x), "u depends on the box, not the plane");
+                 }
+             }
+         }},
         {"append offsets indices",
          [] {
              MeshData first = single([](MeshBuilder &b) { b.box(glm::mat4(1.0f), surface); });

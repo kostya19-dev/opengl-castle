@@ -5,6 +5,7 @@ layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
 layout(location = 3) in float aMaterial;
 layout(location = 4) in float aSway;
+layout(location = 5) in vec2 aUv;
 
 uniform mat4 uViewProjection;
 uniform mat4 uLightSpace;
@@ -13,6 +14,7 @@ uniform float uTime;
 out vec3 vPosition;
 out vec3 vNormal;
 out vec3 vColor;
+out vec2 vUv;
 out vec4 vLightPosition;
 flat out int vMaterial;
 
@@ -59,6 +61,7 @@ void main() {
     vPosition = position;
     vNormal = normal;
     vColor = aColor;
+    vUv = aUv;
     vLightPosition = uLightSpace * vec4(position, 1.0);
     gl_Position = uViewProjection * vec4(position, 1.0);
 }
