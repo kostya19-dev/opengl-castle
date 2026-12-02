@@ -2,6 +2,7 @@
 
 #include "geometry/mesh_data.hpp"
 
+#include <functional>
 #include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
 
@@ -19,6 +20,11 @@ class MeshBuilder {
     void pyramid(const glm::mat4 &transform, const Surface &surface);
     void prism(const glm::mat4 &transform, const Surface &surface);
     void triangle(const Vertex &a, const Vertex &b, const Vertex &c);
+    void setSway(std::size_t firstVertex, const std::function<float(const glm::vec3 &)> &weight);
+
+    std::size_t vertexCount() const {
+        return data_.vertices.size();
+    }
 
     const MeshData &data() const {
         return data_;

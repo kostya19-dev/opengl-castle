@@ -65,6 +65,39 @@ int main() {
                  check::that(distance > settings.scenery.clearing - 5.0f, "tree inside the clearing");
              }
          }},
+        {"only cloth and crowns move in the wind",
+         [&] {
+             World world = buildWorld(settings);
+             float bannerTip = 0.0f;
+             float crownTip = 0.0f;
+             for (const Vertex &vertex : world.solid.vertices) {
+                 auto material = static_cast<Material>(static_cast<int>(vertex.material));
+                 check::that(vertex.sway >= 0.0f && vertex.sway <= 1.0f, "sway out of range");
+                 if (material == Material::Stone || material == Material::Roof ||
+                     material == Material::Grass) {
+                     check::that(vertex.sway == 0.0f, "static geometry sways");
+                 }
+                 if (material == Material::Banner) {
+                     bannerTip = std::max(bannerTip, vertex.sway);
+                 }
+                 if (material == Material::Foliage) {
+                     crownTip = std::max(crownTip, vertex.sway);
+                 }
+             }
+             check::that(bannerTip > 0.9f, "flags do not flutter");
+             check::that(crownTip > 0.9f, "trees do not bend");
+         }},
+        {"flags stay attached to their poles",
+         [&] {
+             MeshData fortress = buildFortress(layout);
+             float poleSide = 1.0f;
+             for (const Vertex &vertex : fortress.vertices) {
+                 if (static_cast<Material>(static_cast<int>(vertex.material)) == Material::Banner) {
+                     poleSide = std::min(poleSide, vertex.sway);
+                 }
+             }
+             check::that(poleSide < 0.1f, "flag edge at the pole moves");
+         }},
         {"scenery is deterministic",
          [&] {
              MeshData first = buildScenery(terrain, settings.scenery);

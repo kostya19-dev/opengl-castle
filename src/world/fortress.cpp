@@ -107,7 +107,9 @@ void FortressBuilder::flag(const glm::vec3 &base, const Surface &banner) {
     glm::vec3 top = base + glm::vec3(0.0f, 2.8f, 0.0f);
     mesh_.box(between(base, top, 0.09f), palette::iron);
     mesh_.box(place(top, glm::vec3(0.22f)), palette::gold);
+    std::size_t cloth = mesh_.vertexCount();
     mesh_.box(place(base + glm::vec3(0.72f, 2.25f, 0.0f), {1.3f, 0.75f, 0.05f}), banner);
+    mesh_.setSway(cloth, [&](const glm::vec3 &point) { return (point.x - base.x) / 1.37f; });
 }
 
 void FortressBuilder::arrowSlits(glm::vec2 center, float radius, float height) {
@@ -171,7 +173,9 @@ void FortressBuilder::gatehouse() {
         mesh_.box(placeOnGround(ground(center, -0.5f), {footprint.x + 0.4f, 1.5f, footprint.y + 0.4f}),
                   palette::darkStone);
         merlonRing(center, footprint, height);
-        mesh_.box(place({center.x, 5.2f, front + 0.03f}, {1.1f, 2.8f, 0.06f}), palette::crimson);
+        std::size_t cloth = mesh_.vertexCount();
+        mesh_.box(place({center.x, 5.2f, front + 0.08f}, {1.1f, 2.8f, 0.06f}), palette::crimson);
+        mesh_.setSway(cloth, [](const glm::vec3 &point) { return (6.6f - point.y) / 2.8f * 0.3f; });
         mesh_.box(place({center.x, 6.7f, front + 0.05f}, {1.2f, 0.18f, 0.08f}), palette::gold);
         mesh_.box(place({center.x, 7.8f, front}, {0.3f, 1.1f, 0.1f}), palette::window);
     }

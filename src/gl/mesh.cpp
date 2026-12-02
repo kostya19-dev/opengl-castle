@@ -30,6 +30,7 @@ Mesh::Mesh(const MeshData &data) : indexCount_(static_cast<GLsizei>(data.indices
     attribute(1, 3, offsetof(Vertex, normal));
     attribute(2, 3, offsetof(Vertex, color));
     attribute(3, 1, offsetof(Vertex, material));
+    attribute(4, 1, offsetof(Vertex, sway));
     glBindVertexArray(0);
 }
 

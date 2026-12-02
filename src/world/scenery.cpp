@@ -43,6 +43,7 @@ class Placement {
 };
 
 void pineTree(MeshBuilder &mesh, const glm::vec3 &base, float scale, float shade) {
+    std::size_t first = mesh.vertexCount();
     Surface needles = palette::pine;
     needles.color *= shade;
     mesh.cylinder(placeOnGround(base - glm::vec3(0.0f, 0.3f, 0.0f), glm::vec3(0.45f, 2.2f, 0.45f) * scale), 8,
@@ -55,6 +56,11 @@ void pineTree(MeshBuilder &mesh, const glm::vec3 &base, float scale, float shade
         y += height * 0.55f;
         radius *= 0.72f;
     }
+    float crown = y;
+    mesh.setSway(first, [&](const glm::vec3 &point) {
+        float height = (point.y - base.y) / crown;
+        return height * height;
+    });
 }
 
 void boulder(MeshBuilder &mesh, const glm::vec3 &base, float size, float yaw) {

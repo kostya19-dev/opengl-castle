@@ -1,5 +1,6 @@
 #include "geometry/mesh_builder.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -55,6 +56,12 @@ glm::mat4 between(const glm::vec3 &from, const glm::vec3 &to, float width) {
     transform[2] = glm::vec4(depth * width, 0.0f);
     transform[3] = glm::vec4((from + to) * 0.5f, 1.0f);
     return transform;
+}
+
+void MeshBuilder::setSway(std::size_t firstVertex, const std::function<float(const glm::vec3 &)> &weight) {
+    for (std::size_t i = firstVertex; i < data_.vertices.size(); ++i) {
+        data_.vertices[i].sway = std::clamp(weight(data_.vertices[i].position), 0.0f, 1.0f);
+    }
 }
 
 MeshData MeshBuilder::take() {

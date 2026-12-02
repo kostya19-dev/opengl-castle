@@ -30,6 +30,7 @@ struct Vertex {
     glm::vec3 normal{0.0f, 1.0f, 0.0f};
     glm::vec3 color{1.0f};
     float material = 0.0f;
+    float sway = 0.0f;
 };
 
 struct Bounds {
