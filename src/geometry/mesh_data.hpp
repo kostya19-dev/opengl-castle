@@ -33,6 +33,8 @@ struct Vertex {
     glm::vec2 uv{0.0f};
     float material = 0.0f;
     float sway = 0.0f;
+    float occlusion = 1.0f;
+    float clearance = 0.0f;
 };
 
 struct Bounds {

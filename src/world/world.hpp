@@ -2,6 +2,7 @@
 
 #include "geometry/mesh_data.hpp"
 #include "world/fortress.hpp"
+#include "world/occlusion.hpp"
 #include "world/scenery.hpp"
 #include "world/terrain.hpp"
 
@@ -11,6 +12,7 @@ struct WorldSettings {
     TerrainShape terrain;
     FortressLayout fortress;
     SceneryLayout scenery;
+    OcclusionSettings occlusion;
     int terrainResolution = 220;
     float waterCellSize = 0.75f;
 };

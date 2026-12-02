@@ -7,6 +7,7 @@ World buildWorld(const WorldSettings &settings) {
     world.solid = buildTerrain(settings.terrain, settings.terrainResolution);
     world.solid.append(buildFortress(settings.fortress));
     world.solid.append(buildScenery(settings.terrain, settings.scenery));
+    bakeOcclusion(world.solid, settings.terrain, settings.occlusion);
     world.water = buildWater(settings.terrain, settings.waterCellSize);
     world.bounds = world.solid.bounds();
     world.waterLevel = settings.terrain.waterLevel;

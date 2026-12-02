@@ -17,6 +17,7 @@ add_library(castle_core
     src/world/terrain.cpp
     src/world/fortress.cpp
     src/world/scenery.cpp
+    src/world/occlusion.cpp
     src/world/world.cpp
     src/render/camera.cpp
     src/render/lighting.cpp)
@@ -55,6 +56,9 @@ add_test(NAME world COMMAND world-tests)
 add_executable(lighting-tests tests/lighting_tests.cpp)
 target_link_libraries(lighting-tests PRIVATE castle_core)
 add_test(NAME lighting COMMAND lighting-tests)
+add_executable(occlusion-tests tests/occlusion_tests.cpp)
+target_link_libraries(occlusion-tests PRIVATE castle_core)
+add_test(NAME occlusion COMMAND occlusion-tests)
 add_executable(shader-source-tests tests/shader_source_tests.cpp)
 target_link_libraries(shader-source-tests PRIVATE castle_core)
 target_compile_definitions(shader-source-tests PRIVATE CASTLE_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")

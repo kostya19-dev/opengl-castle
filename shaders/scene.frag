@@ -6,6 +6,8 @@ in vec3 vPosition;
 in vec3 vNormal;
 in vec3 vColor;
 in vec2 vUv;
+in float vOcclusion;
+in float vClearance;
 in vec4 vLightPosition;
 flat in int vMaterial;
 
@@ -113,6 +115,13 @@ vec3 rippleNormal(vec3 normal) {
     return normalize(normal + vec3(dx, 0.0, dz) * 0.35);
 }
 
+float contactShade(vec3 normal) {
+    if (abs(normal.y) > 0.5) {
+        return 1.0;
+    }
+    return mix(0.6, 1.0, smoothstep(0.0, 1.2, vClearance));
+}
+
 vec3 windowGlow() {
     float lit = step(0.3, hash(floor(vPosition.xz * 0.9) + floor(vPosition.y * 0.5)));
     float flicker = 0.85 + 0.15 * noise(vec2(uTime * 3.0, vPosition.x + vPosition.z));
@@ -133,8 +142,10 @@ void main() {
     vec3 albedo = albedoOf(vMaterial);
     float shadow = shadowFactor(normal);
     float diffuse = max(dot(normal, uLightDirection), 0.0);
-    vec3 ambient = mix(uGroundColor, uSkyColor, normal.y * 0.5 + 0.5) * 0.45;
-    vec3 color = albedo * (ambient + uLightColor * diffuse * shadow);
+    float occlusion = vOcclusion * contactShade(normal);
+    vec3 ambient = mix(uGroundColor, uSkyColor, normal.y * 0.5 + 0.5) * 0.45 * occlusion;
+    float contact = mix(1.0, occlusion, 0.35);
+    vec3 color = albedo * (ambient + uLightColor * diffuse * shadow * contact);
     vec3 halfway = normalize(uLightDirection + view);
     float alpha = 1.0;
     if (vMaterial == METAL || vMaterial == WINDOW) {
